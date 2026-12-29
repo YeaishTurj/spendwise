@@ -14,7 +14,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 
 export default function SignupPage() {
@@ -25,9 +24,19 @@ export default function SignupPage() {
   const [emailSent, setEmailSent] = useState(false);
 
   const handleSignup = async () => {
+    if (!email.trim()) {
+      toast.error("Please enter your email");
+      return;
+    }
+
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+
     setLoading(true);
     const { error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
     });
 
@@ -50,12 +59,12 @@ export default function SignupPage() {
               <Sparkles className="size-3.5 text-sky-500" />
               Create your account
             </div>
-            <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Sign up
-            </CardTitle>
+            </h1>
             <CardDescription className="max-w-md text-base leading-7">
-              Start tracking income and expenses with a cleaner, more premium
-              interface.
+              Start tracking your income, expenses, and monthly budgets in one
+              place.
             </CardDescription>
           </CardHeader>
 
@@ -76,33 +85,54 @@ export default function SignupPage() {
                 </div>
               </div>
             ) : (
-              <>
+              <form
+                className="space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSignup();
+                }}
+              >
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
+                  <label
+                    htmlFor="signup-email"
+                    className="text-sm font-semibold text-foreground"
+                  >
                     Email
                   </label>
                   <input
+                    id="signup-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
                     className="h-12 w-full rounded-full border border-border/70 bg-background px-4 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-                    placeholder="Email"
+                    placeholder="you@example.com"
                     onChange={(e) => setEmail(e.target.value)}
+                    disabled={loading}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
+                  <label
+                    htmlFor="signup-password"
+                    className="text-sm font-semibold text-foreground"
+                  >
                     Password
                   </label>
                   <input
-                    className="h-12 w-full rounded-full border border-border/70 bg-background px-4 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                    id="signup-password"
                     type="password"
-                    placeholder="Password"
+                    autoComplete="new-password"
+                    value={password}
+                    className="h-12 w-full rounded-full border border-border/70 bg-background px-4 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                    placeholder="At least 6 characters"
                     onChange={(e) => setPassword(e.target.value)}
+                    disabled={loading}
                   />
                 </div>
 
                 <AnimatedPrimaryButton
-                  className="w-full rounded-full"
-                  onClick={handleSignup}
+                  type="submit"
+                  className="w-full gap-2 rounded-full"
                   disabled={loading}
                 >
                   {loading ? "Creating account..." : "Create account"}
@@ -118,30 +148,30 @@ export default function SignupPage() {
                     Login
                   </Link>
                 </p>
-              </>
+              </form>
             )}
           </CardContent>
         </Card>
 
         <Card className="hidden overflow-hidden border-border/70 bg-background/75 shadow-[0_28px_80px_-36px_rgba(15,23,42,0.36)] backdrop-blur-xl lg:block">
-          <CardContent className="flex h-full flex-col justify-between gap-6 p-8">
+          <CardContent className="flex h-full flex-col justify-center gap-8 p-8">
             <div className="space-y-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Simple onboarding
               </p>
               <h2 className="max-w-md text-3xl font-semibold tracking-tight xl:text-4xl">
-                Build a polished finance app, not a rough demo.
+                Start tracking your money in under a minute.
               </h2>
               <p className="max-w-lg text-sm leading-7 text-muted-foreground">
-                The signup page should feel as intentional as the dashboard, so
-                the whole product reads like one system.
+                Create a free account to log income and expenses, stay on top of
+                your monthly budget, and understand where your money goes.
               </p>
             </div>
 
-            <div className="space-y-3 rounded-3xl border border-border/70 bg-muted/25 p-4 text-sm text-muted-foreground shadow-inner">
-              <p>• Clear spacing and labels</p>
-              <p>• Same visual language as the app shell</p>
-              <p>• Fast path to login after account creation</p>
+            <div className="space-y-3 rounded-3xl border border-border/70 bg-muted/25 p-5 text-sm text-muted-foreground shadow-inner">
+              <p>• Multi-currency tracking across BDT, USD, EUR, GBP, and INR</p>
+              <p>• Monthly budgets with instant progress tracking</p>
+              <p>• Clean CSV exports filtered by date range and category</p>
             </div>
           </CardContent>
         </Card>

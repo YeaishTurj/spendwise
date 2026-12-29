@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { updateExpense } from "@/actions/expense";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
@@ -23,6 +24,7 @@ export default function EditExpenseForm({
   expense,
   onSave,
 }: EditExpenseFormProps) {
+  const router = useRouter();
   const [title, setTitle] = useState(expense.title);
   const [amount, setAmount] = useState(expense.amount);
   const [category, setCategory] = useState(expense.category);
@@ -31,20 +33,39 @@ export default function EditExpenseForm({
   const [loading, setLoading] = useState(false);
 
   const save = async () => {
+    const trimmedTitle = title.trim();
+    const normalizedCategory = category.trim().toLowerCase();
+    const parsedAmount = Number(amount);
+
+    if (!trimmedTitle) {
+      toast.error("Title is required");
+      return;
+    }
+
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      toast.error("Amount must be a positive number");
+      return;
+    }
+
+    if (!normalizedCategory) {
+      toast.error("Category is required");
+      return;
+    }
+
     setLoading(true);
     try {
-      const normalizedCategory = category.trim().toLowerCase();
-
       await updateExpense(expense.id, {
-        title,
-        amount: Number(amount),
+        title: trimmedTitle,
+        amount: parsedAmount,
         category: normalizedCategory,
         type: type as "income" | "expense",
         currency,
       });
 
-      window.location.reload();
-    } catch (error) {
+      toast.success("Transaction updated");
+      onSave?.();
+      router.refresh();
+    } catch {
       toast.error("Update failed", {
         description: "Failed to update expense",
       });

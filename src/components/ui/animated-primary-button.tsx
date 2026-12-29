@@ -9,6 +9,8 @@ interface AnimatedPrimaryButtonProps {
   href?: string;
   target?: string;
   disabled?: boolean;
+  type?: "button" | "submit" | "reset";
+  size?: "default" | "sm";
   className?: string;
 }
 
@@ -18,6 +20,8 @@ export default function AnimatedPrimaryButton({
   href,
   target,
   disabled = false,
+  type = "button",
+  size = "default",
   className = "",
 }: AnimatedPrimaryButtonProps) {
   const ref = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);
@@ -74,19 +78,23 @@ export default function AnimatedPrimaryButton({
   } ${className}`;
 
   const sharedStyle: React.CSSProperties = {
-    height: 46,
-    padding: "0 26px",
     borderRadius: 36,
     borderWidth: 1,
     borderStyle: "solid",
     color: "var(--primary-foreground, #fff)",
-    fontSize: 16,
     fontWeight: 500,
     lineHeight: 1,
     backgroundColor: "var(--primary)",
     borderColor: "var(--border)",
     boxShadow: "0 6px 18px rgba(2,6,23,0.12)",
   };
+
+  const sizeClass =
+    size === "sm"
+      ? "h-9 px-3 text-xs sm:h-10 sm:px-5 sm:text-sm"
+      : "h-[46px] px-[26px] text-base";
+
+  const sharedClassWithSize = `${sharedClass} ${sizeClass}`;
 
   const handlers = {
     onMouseEnter: () => !disabled && setIsHovered(true),
@@ -109,7 +117,7 @@ export default function AnimatedPrimaryButton({
         href={href}
         target={target}
         style={sharedStyle}
-        className={sharedClass}
+        className={sharedClassWithSize}
         {...handlers}
       >
         {children}
@@ -120,9 +128,10 @@ export default function AnimatedPrimaryButton({
   return (
     <button
       ref={ref as React.RefObject<HTMLButtonElement>}
+      type={type}
       disabled={disabled}
       style={sharedStyle}
-      className={sharedClass}
+      className={sharedClassWithSize}
       {...handlers}
     >
       {children}

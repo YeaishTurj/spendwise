@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { addExpense } from "@/actions/expense";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/lib/supabase/browser";
 import { CURRENCIES } from "@/lib/currency";
 
@@ -38,18 +40,46 @@ export default function AddExpensePage() {
   }, [router]);
 
   const handleSubmit = async () => {
-    setSaving(true);
+    const trimmedTitle = title.trim();
     const normalizedCategory = category.trim().toLowerCase();
+    const parsedAmount = Number(amount);
 
-    await addExpense({
-      title,
-      amount: Number(amount),
-      category: normalizedCategory,
-      type,
-      currency,
-    });
+    if (!trimmedTitle) {
+      toast.error("Please enter a title");
+      return;
+    }
 
-    router.push("/dashboard");
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      toast.error("Please enter a valid positive amount");
+      return;
+    }
+
+    if (!normalizedCategory) {
+      toast.error("Please enter a category");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await addExpense({
+        title: trimmedTitle,
+        amount: parsedAmount,
+        category: normalizedCategory,
+        type,
+        currency,
+      });
+
+      toast.success("Transaction saved");
+      router.push("/dashboard");
+      router.refresh();
+    } catch (error) {
+      toast.error("Failed to save transaction", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (isChecking) {
@@ -69,10 +99,10 @@ export default function AddExpensePage() {
   return (
     <div className="mx-auto max-w-3xl">
       <Button variant="ghost" size="sm" asChild className="mb-4">
-        <a href="/dashboard">
+        <Link href="/dashboard">
           <ArrowLeft className="size-4" />
           Back to dashboard
-        </a>
+        </Link>
       </Button>
 
       <Card className="border-border/70 bg-background/90 shadow-sm backdrop-blur">
@@ -83,80 +113,125 @@ export default function AddExpensePage() {
           </div>
           <CardTitle className="text-3xl tracking-tight">Add expense</CardTitle>
           <CardDescription>
-            Save a new transaction and return to the polished dashboard view.
+            Record a new income or expense entry to update your dashboard.
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-4 pb-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Title</label>
-            <input
-              className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-              placeholder="Coffee, rent, freelance income..."
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
-                Amount
-              </label>
-              <input
-                className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-                placeholder="0"
-                type="number"
-                onChange={(e) => setAmount(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
-                Category
-              </label>
-              <input
-                className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-                placeholder="Food, salary, transport..."
-                onChange={(e) => setCategory(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Type</label>
-            <select
-              className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-              onChange={(e) => setType(e.target.value as any)}
-            >
-              <option value="expense">Expense</option>
-              <option value="income">Income</option>
-            </select>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">
-              Currency
-            </label>
-            <select
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-            >
-              {CURRENCIES.map((curr) => (
-                <option key={curr.code} value={curr.code}>
-                  {curr.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <Button
-            className="w-full sm:w-auto"
-            onClick={handleSubmit}
-            disabled={saving}
+        <CardContent className="pb-6">
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSubmit();
+            }}
           >
-            {saving ? "Saving..." : "Save transaction"}
-          </Button>
+            <div className="space-y-2">
+              <label
+                htmlFor="add-title"
+                className="text-sm font-medium text-foreground"
+              >
+                Title
+              </label>
+              <input
+                id="add-title"
+                value={title}
+                className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                placeholder="Coffee, rent, freelance income..."
+                onChange={(e) => setTitle(e.target.value)}
+                disabled={saving}
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <label
+                  htmlFor="add-amount"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Amount
+                </label>
+                <input
+                  id="add-amount"
+                  value={amount}
+                  className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                  placeholder="0"
+                  type="number"
+                  step="any"
+                  min="0"
+                  onChange={(e) => setAmount(e.target.value)}
+                  disabled={saving}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="add-category"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Category
+                </label>
+                <input
+                  id="add-category"
+                  value={category}
+                  className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                  placeholder="Food, salary, transport..."
+                  onChange={(e) => setCategory(e.target.value)}
+                  disabled={saving}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="add-type"
+                className="text-sm font-medium text-foreground"
+              >
+                Type
+              </label>
+              <select
+                id="add-type"
+                value={type}
+                className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                onChange={(e) =>
+                  setType(e.target.value as "income" | "expense")
+                }
+                disabled={saving}
+              >
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="add-currency"
+                className="text-sm font-medium text-foreground"
+              >
+                Currency
+              </label>
+              <select
+                id="add-currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                disabled={saving}
+                className="h-11 w-full rounded-xl border border-border/70 bg-background px-3 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              >
+                {CURRENCIES.map((curr) => (
+                  <option key={curr.code} value={curr.code}>
+                    {curr.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full sm:w-auto"
+              disabled={saving}
+            >
+              {saving ? "Saving..." : "Save transaction"}
+            </Button>
+          </form>
         </CardContent>
       </Card>
     </div>

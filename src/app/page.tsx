@@ -32,8 +32,8 @@ const highlights = [
   },
   {
     icon: ShieldCheck,
-    title: "Built for real use",
-    description: "Auth, database, and deployment already wired together.",
+    title: "Private & secure",
+    description: "Protected accounts with cloud-synced transaction history.",
   },
 ];
 
@@ -63,14 +63,18 @@ export default async function Home() {
 
           <div className="flex flex-col gap-3 sm:flex-row">
             {!isLoggedIn && (
-              <AnimatedPrimaryButton className="rounded-full px-6 sm:px-7">
-                <Link href="/signup">Create Free Account</Link>
+              <AnimatedPrimaryButton
+                href="/signup"
+                className="rounded-full px-6 sm:px-7"
+              >
+                Create Free Account
               </AnimatedPrimaryButton>
             )}
             <Button
               size="lg"
+              variant={isLoggedIn ? "default" : "outline"}
               asChild
-              className="rounded-full border border-slate-900/10 bg-slate-950 px-6 text-white shadow-[0_18px_40px_-18px_rgba(15,23,42,0.42)] transition hover:bg-slate-800 hover:shadow-[0_22px_50px_-16px_rgba(15,23,42,0.48)] sm:px-7 dark:bg-slate-50 dark:text-slate-950 dark:hover:bg-slate-200"
+              className="h-[46px] rounded-full px-6 sm:px-7"
             >
               <Link href="/dashboard">
                 View Dashboard
@@ -152,8 +156,8 @@ export default async function Home() {
                 <div className="h-full w-[72%] rounded-full bg-linear-to-r from-emerald-500 via-blue-500 to-sky-500" />
               </div>
               <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Clean spacing, calmer colors, and stronger hierarchy make the
-                product easier to trust at a glance.
+                Monitor monthly spending against your budget target with instant
+                visual feedback.
               </p>
             </div>
           </CardContent>
@@ -164,30 +168,32 @@ export default async function Home() {
         <Card className="border-border/70 bg-background/80 shadow-sm backdrop-blur">
           <CardHeader>
             <CardTitle className="text-slate-950 dark:text-slate-50">
-              Premium feel
+              Multi-currency ready
             </CardTitle>
             <CardDescription className="text-slate-600 dark:text-slate-300">
-              Sharper spacing and calmer surfaces.
+              Log transactions in BDT, USD, EUR, GBP, or INR with automatic
+              conversion.
             </CardDescription>
           </CardHeader>
         </Card>
         <Card className="border-border/70 bg-background/80 shadow-sm backdrop-blur">
           <CardHeader>
             <CardTitle className="text-slate-950 dark:text-slate-50">
-              Fast overview
+              Monthly budgets
             </CardTitle>
             <CardDescription className="text-slate-600 dark:text-slate-300">
-              Important numbers stay visible first.
+              Set spending limits and spot overspending before the month ends.
             </CardDescription>
           </CardHeader>
         </Card>
         <Card className="border-border/70 bg-background/80 shadow-sm backdrop-blur">
           <CardHeader>
             <CardTitle className="text-slate-950 dark:text-slate-50">
-              Portfolio-ready
+              Export anytime
             </CardTitle>
             <CardDescription className="text-slate-600 dark:text-slate-300">
-              Looks finished, not like a class project.
+              Filter by category or date range and export clean CSV reports in
+              one click.
             </CardDescription>
           </CardHeader>
         </Card>
