@@ -32,6 +32,7 @@ Track income and expenses, manage monthly budgets, and visualize spending patter
 - [Currency Support](#currency-support)
 - [Getting Started](#getting-started)
 - [Available Scripts](#available-scripts)
+- [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 - [License](#license)
@@ -76,6 +77,7 @@ SpendWise is a full-stack personal finance dashboard that provides a real-time v
 - Email/password sign-up with mandatory email verification
 - Password reset via Supabase email flow
 - Server-side session validation on every protected route
+- User-scoped ownership validation on all Server Actions (`updateExpense` / `deleteExpense` strictly scoped by `userId`)
 - Complete data isolation — users can only access their own records
 
 ### Design & Accessibility
@@ -144,6 +146,8 @@ spendwise/
 │   │   ├── (auth)/                   # Auth route group
 │   │   │   ├── login/page.tsx        # Login page
 │   │   │   ├── signup/page.tsx       # Sign-up page
+│   │   │   ├── forgot-password/page.tsx # Request password reset link
+│   │   │   ├── reset-password/page.tsx  # Set new password from reset link
 │   │   │   └── logoutBtn.tsx         # Logout button component
 │   │   ├── dashboard/                # Protected dashboard routes
 │   │   │   ├── page.tsx              # Dashboard home
@@ -156,8 +160,10 @@ spendwise/
 │   ├── components/
 │   │   ├── dashboard/
 │   │   │   └── dashboard-client.tsx  # Main dashboard client component
+│   │   ├── Nav.tsx                   # Top navigation bar
 │   │   ├── EditExpenseForm.tsx        # Edit transaction modal
-│   │   └── ui/                        # shadcn/ui primitives
+│   │   └── ui/
+│   │       └── animated-primary-button.tsx # Primary CTA button component
 │   │
 │   ├── actions/                       # Next.js Server Actions
 │   │   ├── expense.ts                 # Expense CRUD operations
@@ -320,12 +326,32 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Available Scripts
 
-| Command         | Description                             |
-| --------------- | --------------------------------------- |
-| `npm run dev`   | Start development server with Turbopack |
-| `npm run build` | Build optimized production bundle       |
-| `npm start`     | Start production server                 |
-| `npm run lint`  | Run ESLint across the project           |
+| Command             | Description                                        |
+| ------------------- | -------------------------------------------------- |
+| `npm run postinstall` | Generate Prisma Client automatically after install |
+| `npm run dev`       | Start development server with Turbopack            |
+| `npm run build`     | Build optimized production bundle                  |
+| `npm start`         | Start production server                            |
+| `npm run lint`      | Run ESLint across the project                      |
+
+---
+
+## Deployment
+
+SpendWise is ready for free-tier deployment on **Vercel** + **Supabase**:
+
+1. **Database & Auth (Supabase)**
+   - Create a Supabase project and run `npx prisma db push` using your `DIRECT_URL`.
+   - In **Authentication → URL Configuration**, set your **Site URL** to your production Vercel URL and add `https://<your-app>.vercel.app/reset-password` (and any preview URLs) to **Redirect URLs**.
+2. **Frontend & Server Actions (Vercel)**
+   - Import the repository in Vercel (Next.js preset is auto-detected).
+   - Add the required environment variables (matching [`.env.example`](./.env.example)):
+     - `DATABASE_URL` (pooled Supabase connection string, port `6543`)
+     - `DIRECT_URL` (direct Supabase connection string, port `5432`)
+     - `NEXT_PUBLIC_SUPABASE_URL`
+     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `postinstall` automatically runs `prisma generate` during the Vercel build.
+   - Deploy.
 
 ---
 
