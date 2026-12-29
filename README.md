@@ -12,9 +12,8 @@ Track income and expenses, manage monthly budgets, and visualize spending patter
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38BDF8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-7.8.0-2D3748?style=flat-square&logo=prisma)](https://www.prisma.io/)
 [![Supabase](https://img.shields.io/badge/Supabase-Auth_%26_DB-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 
-[**Watch Demo on YouTube**](https://youtu.be/31_tfzguh5Q) · [**API Docs**](./API_DOCUMENTATION.md) · [**Database Docs**](./DATABASE.md)
+[**Watch Demo on YouTube**](https://youtu.be/31_tfzguh5Q) · [**API Docs**](./API_DOCUMENTATION.md)
 
 </div>
 
@@ -22,74 +21,74 @@ Track income and expenses, manage monthly budgets, and visualize spending patter
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
+- [What Problem It Solves](#what-problem-it-solves)
+- [Main Workflow](#main-workflow)
+- [Key Features & Roles](#key-features--roles)
+- [Demo & Screenshots](#demo--screenshots)
+- [Architecture & Tech Stack](#architecture--tech-stack)
+- [Repository Structure](#repository-structure)
 - [Database Schema](#database-schema)
-- [Authentication Flow](#authentication-flow)
 - [Currency Support](#currency-support)
 - [Getting Started](#getting-started)
-- [Available Scripts](#available-scripts)
+- [Available Scripts & Verification](#available-scripts--verification)
 - [Deployment](#deployment)
-- [Troubleshooting](#troubleshooting)
+- [Security Notes](#security-notes)
 - [Contributing](#contributing)
-- [License](#license)
 
 ---
 
-## Overview
+## What Problem It Solves
 
-SpendWise is a full-stack personal finance dashboard that provides a real-time view of your financial health. Built on the Next.js App Router with server actions, it prioritizes security through server-side authentication, performance via Turbopack and Prisma, and a clean mobile-first interface designed for everyday use.
+Everyday personal finance tracking often feels fragmented across spreadsheets, note apps, and tools that ignore local currency needs. SpendWise brings everything into one clean dashboard built on three core pillars:
+
+1. **Clarity First**: Real-time summary cards, category pie charts, and monthly spending bars surface where your money goes at a glance.
+2. **Multi-Currency Simplicity**: Record transactions in BDT (৳), USD, EUR, GBP, or INR while keeping unified totals in your preferred display currency.
+3. **Server-Side Isolation**: Every read, create, update, and delete runs through authenticated Next.js Server Actions scoped strictly to the signed-in user.
 
 ---
 
-## Features
+## Main Workflow
 
-### Expense Tracking
+```text
+User
+ ↓
+Sign Up & Verify Email (Supabase Auth)
+ ↓
+Sign In → Protected Dashboard (/dashboard)
+ ↓
+Add / Edit / Filter Income & Expenses
+ ↓
+Set Monthly Budget & Monitor Progress
+ ↓
+Visualize Trends & Export Transactions to CSV
+```
 
+---
+
+## Key Features & Roles
+
+### Access Model
+- **`USER`**: Authenticated users have complete, isolated access to their own transactions, monthly budget, analytics charts, and CSV exports. Unauthenticated visitors are redirected to `/login`.
+
+### Expense Tracking & CSV Export
 - Record income and expenses with title, amount, category, date, and currency
-- Edit and delete transactions at any time
+- Edit and delete transactions at any time via inline modal controls
 - Export transactions to CSV with custom date ranges and selectable columns
 
-### Budget Management
+### Budget Management & Analytics
+- Set and update a monthly budget per currency with visual progress bars and overspend indicators
+- Real-time monthly summary cards (balance, income, expense totals)
+- Categorical pie chart and monthly trend bar chart powered by Recharts
 
-- Set and update monthly budgets per currency
-- Visual budget progress bars and overspend indicators
-
-### Dashboard Analytics
-
-- **Summary Cards** — real-time balance, income, and expense totals for the current month
-- **Pie Chart** — categorical breakdown of spending
-- **Bar Chart** — monthly spending trends over time
-- **Empty States** — polished placeholders when no data is present
-
-### Filtering & Search
-
-- Filter by transaction type (income / expense / all)
-- Filter by category
-- Full-text search by transaction title
-- Date-range picker for CSV exports
-
-### Authentication & Security
-
-- Email/password sign-up with mandatory email verification
-- Password reset via Supabase email flow
-- Server-side session validation on every protected route
-- User-scoped ownership validation on all Server Actions (`updateExpense` / `deleteExpense` strictly scoped by `userId`)
-- Complete data isolation — users can only access their own records
-
-### Design & Accessibility
-
-- Mobile-first responsive layout (xs → sm → md → lg breakpoints)
-- Consistent shadcn/ui component library
-- Toast notifications via Sonner
-- Fully typed with TypeScript throughout
+### Filtering, Search & UI
+- Filter by transaction type (income / expense / all), category, or title search
+- Mobile-first responsive layout built with Tailwind CSS v4, shadcn/ui, and Sonner toast notifications
 
 ---
 
-## Screenshots
+## Demo & Screenshots
+
+**Video Walkthrough:** [Watch Demo on YouTube](https://youtu.be/31_tfzguh5Q)
 
 |                                                                                           |                                                                                              |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -101,7 +100,11 @@ SpendWise is a full-stack personal finance dashboard that provides a real-time v
 
 ---
 
-## Tech Stack
+## Architecture & Tech Stack
+
+- **Full-Stack App Router**: Next.js 16 (App Router + Turbopack) handles both UI rendering and server-side mutations via Server Actions.
+- **Database & Auth**: Supabase provides managed PostgreSQL storage and cookie-based SSR authentication (`@supabase/ssr`).
+- **ORM Layer**: Prisma ORM manages schema migrations and strongly typed per-user database queries.
 
 ### Frontend
 
@@ -109,7 +112,7 @@ SpendWise is a full-stack personal finance dashboard that provides a real-time v
 | --------------- | ------- | ------------------------------------------- |
 | Next.js         | 16.2.6  | React framework with App Router & Turbopack |
 | React           | 19.2.4  | UI rendering with hooks                     |
-| TypeScript      | —       | End-to-end type safety                      |
+| TypeScript      | Strict  | End-to-end type safety                      |
 | Tailwind CSS    | v4      | Utility-first styling                       |
 | shadcn/ui       | —       | Composable UI component library             |
 | Recharts        | 3.8.1   | Pie and bar chart visualizations            |
@@ -118,83 +121,65 @@ SpendWise is a full-stack personal finance dashboard that provides a real-time v
 | Zod             | —       | Schema validation                           |
 | Sonner          | 2.0.7   | Toast notifications                         |
 
-### Backend & Database
+### Backend, Database & Auth
 
-| Technology             | Version | Purpose                             |
-| ---------------------- | ------- | ----------------------------------- |
-| Next.js Server Actions | —       | Type-safe backend operations        |
-| Prisma ORM             | 7.8.0   | Type-safe database access layer     |
-| PostgreSQL             | —       | Relational database                 |
-| Supabase               | —       | PostgreSQL hosting + authentication |
-
-### Authentication
-
-| Package               | Purpose                                             |
-| --------------------- | --------------------------------------------------- |
-| Supabase Auth         | Session management (sign-up, login, password reset) |
-| @supabase/ssr         | Server component auth support                       |
-| @supabase/supabase-js | Client-side auth SDK                                |
+| Technology             | Version | Purpose                                             |
+| ---------------------- | ------- | --------------------------------------------------- |
+| Next.js Server Actions | —       | Type-safe server mutations                          |
+| Prisma ORM             | 7.8.0   | Type-safe database access layer                     |
+| PostgreSQL             | —       | Relational database (hosted on Supabase)            |
+| Supabase Auth          | —       | Sign-up, login, email verification & password reset |
+| `@supabase/ssr`        | —       | Server component session support                    |
 
 ---
 
-## Project Structure
+## Repository Structure
 
-```
+```text
 spendwise/
 ├── src/
-│   ├── app/                          # Next.js App Router
-│   │   ├── (auth)/                   # Auth route group
-│   │   │   ├── login/page.tsx        # Login page
-│   │   │   ├── signup/page.tsx       # Sign-up page
-│   │   │   ├── forgot-password/page.tsx # Request password reset link
-│   │   │   ├── reset-password/page.tsx  # Set new password from reset link
-│   │   │   └── logoutBtn.tsx         # Logout button component
-│   │   ├── dashboard/                # Protected dashboard routes
-│   │   │   ├── page.tsx              # Dashboard home
-│   │   │   ├── add/page.tsx          # Add transaction page
-│   │   │   └── budget/page.tsx       # Budget management page
-│   │   ├── layout.tsx                # Root layout (navbar)
-│   │   ├── page.tsx                  # Public landing page
-│   │   └── globals.css               # Global styles
-│   │
+│   ├── app/                              # Next.js App Router
+│   │   ├── (auth)/                       # Auth route group
+│   │   │   ├── login/page.tsx            # Login page
+│   │   │   ├── signup/page.tsx           # Sign-up page
+│   │   │   ├── forgot-password/page.tsx  # Request password reset link
+│   │   │   ├── reset-password/page.tsx   # Set new password from reset link
+│   │   │   └── logoutBtn.tsx             # Logout button component
+│   │   ├── dashboard/                    # Protected dashboard routes
+│   │   │   ├── page.tsx                  # Dashboard home
+│   │   │   ├── add/page.tsx              # Add transaction page
+│   │   │   └── budget/page.tsx           # Budget management page
+│   │   ├── layout.tsx                    # Root layout (navbar)
+│   │   ├── page.tsx                      # Public landing page
+│   │   └── globals.css                   # Global styles
 │   ├── components/
 │   │   ├── dashboard/
-│   │   │   └── dashboard-client.tsx  # Main dashboard client component
-│   │   ├── Nav.tsx                   # Top navigation bar
-│   │   ├── EditExpenseForm.tsx        # Edit transaction modal
+│   │   │   └── dashboard-client.tsx      # Main dashboard client component
+│   │   ├── Nav.tsx                       # Top navigation bar
+│   │   ├── EditExpenseForm.tsx           # Edit transaction modal
 │   │   └── ui/
-│   │       └── animated-primary-button.tsx # Primary CTA button component
-│   │
-│   ├── actions/                       # Next.js Server Actions
-│   │   ├── expense.ts                 # Expense CRUD operations
-│   │   └── budget.ts                  # Budget get/set operations
-│   │
+│   │       └── animated-primary-button.tsx
+│   ├── actions/                          # Next.js Server Actions
+│   │   ├── expense.ts                    # Expense CRUD operations
+│   │   └── budget.ts                     # Budget get/set operations
 │   └── lib/
-│       ├── supabase/
-│       │   ├── server.ts              # Server-side Supabase client
-│       │   └── browser.ts             # Client-side Supabase client
-│       ├── currency.ts                # Currency configuration & constants
-│       ├── convertCurrency.ts         # Currency conversion logic
-│       └── formatCurrency.ts          # Currency display formatting (৳ symbol)
-│
+│       ├── supabase/                     # Server & browser Supabase clients
+│       ├── currency.ts                   # Currency configuration & constants
+│       ├── convertCurrency.ts            # Currency conversion logic
+│       └── formatCurrency.ts             # Currency display formatting (৳)
 ├── prisma/
-│   ├── schema.prisma                  # Prisma schema definition
-│   └── migrations/                    # Database migration history
-│
-├── public/                            # Static assets
-├── .env.example                       # Environment variable template
-├── package.json
-├── tsconfig.json
-├── tailwind.config.ts
-├── postcss.config.mjs
-└── next.config.ts
+│   ├── schema.prisma                     # Prisma schema definition
+│   └── migrations/                       # Database migration history
+├── public/ui/                            # UI screenshots
+├── API_DOCUMENTATION.md                  # Server Action & API reference
+├── .env.example                          # Environment variable template
+├── next.config.ts
+└── package.json
 ```
 
 ---
 
 ## Database Schema
-
-For complete documentation including query examples, data isolation patterns, and optimization tips, see [DATABASE.md](./DATABASE.md).
 
 ### Expense
 
@@ -229,30 +214,9 @@ model Budget {
 ```
 
 **Design Notes:**
-
-- `userId` maps to the Supabase auth user UUID — no foreign-key join required
-- `@@index([userId])` ensures per-user queries remain fast at any table size
-- Category values are lowercased before storage for consistent filtering
-
----
-
-## Authentication Flow
-
-```
-Sign Up → Email Verification → Login → Dashboard (server-side session check)
-                                            ↓
-                                    Unauthenticated → Redirect to /login
-```
-
-| Step               | Mechanism                                                    |
-| ------------------ | ------------------------------------------------------------ |
-| Sign Up            | Supabase Auth — creates user, sends verification email       |
-| Email Verification | Required before first login                                  |
-| Login              | Email + password via Supabase Auth                           |
-| Session            | Server-side validation via `createClient()` on every request |
-| Password Reset     | Supabase delivers a secure reset link to the user's email    |
-| Logout             | Clears session, redirects to `/login`                        |
-| Route Protection   | Middleware + server-side checks on all `/dashboard/*` routes |
+- `userId` maps directly to the Supabase auth user UUID — no foreign-key join required.
+- `@@index([userId])` keeps per-user queries fast as table size grows.
+- Category values are lowercased before storage for consistent filtering.
 
 ---
 
@@ -266,55 +230,49 @@ Sign Up → Email Verification → Login → Dashboard (server-side session chec
 | British Pound                | GBP  | £      |
 | Indian Rupee                 | INR  | ₹      |
 
-- Each transaction and budget record stores its own currency code
-- Conversion is handled client-side using hardcoded exchange rates
-- All dashboard totals are displayed in the user's selected display currency
+Each transaction and budget stores its own currency code. Conversion is handled client-side using static exchange rates, and totals render in your chosen display currency.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-
-- Node.js 18 or higher
-- npm or yarn
-- A [Supabase](https://supabase.com/) project (free tier is sufficient)
+- **Node.js** 18+
+- **npm** (or yarn)
+- A free [Supabase](https://supabase.com/) project
 
 ### 1. Clone and Install
 
 ```bash
-git clone git@github.com:YeaishTurj/spendwise.git
+git clone https://github.com/YeaishTurj/spendwise.git
 cd spendwise
 npm install
 ```
 
 ### 2. Configure Environment Variables
 
-Create a `.env.local` file in the project root. Use [`.env.example`](./.env.example) as a reference:
+Create `.env.local` in the project root using [`.env.example`](./.env.example) as a reference:
 
 ```env
 # Prisma — Supabase PostgreSQL connection
-DATABASE_URL="postgresql://user:password@host:5432/database"
-DIRECT_URL="postgresql://user:password@host:6543/database"
+DATABASE_URL="postgresql://user:password@host:6543/database"
+DIRECT_URL="postgresql://user:password@host:5432/database"
 
 # Supabase — client-side authentication
 NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
 NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
 ```
 
-> Both `DATABASE_URL` and `DIRECT_URL` are required. The direct URL bypasses the Supabase connection pooler for schema migrations.
+> Both `DATABASE_URL` (pooled) and `DIRECT_URL` (direct) are required for runtime queries and schema migrations.
 
 ### 3. Set Up the Database
 
 ```bash
-# Generate the Prisma client
 npx prisma generate
-
-# Push the schema to your Supabase database
 npx prisma db push
 ```
 
-### 4. Start the Development Server
+### 4. Run Locally
 
 ```bash
 npm run dev
@@ -324,15 +282,15 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Available Scripts
+## Available Scripts & Verification
 
-| Command             | Description                                        |
-| ------------------- | -------------------------------------------------- |
+| Command               | Description                                        |
+| --------------------- | -------------------------------------------------- |
 | `npm run postinstall` | Generate Prisma Client automatically after install |
-| `npm run dev`       | Start development server with Turbopack            |
-| `npm run build`     | Build optimized production bundle                  |
-| `npm start`         | Start production server                            |
-| `npm run lint`      | Run ESLint across the project                      |
+| `npm run dev`         | Start development server with Turbopack            |
+| `npm run build`       | Build optimized production bundle                  |
+| `npm start`           | Start production server                            |
+| `npm run lint`        | Run ESLint across the project                      |
 
 ---
 
@@ -342,60 +300,29 @@ SpendWise is ready for free-tier deployment on **Vercel** + **Supabase**:
 
 1. **Database & Auth (Supabase)**
    - Create a Supabase project and run `npx prisma db push` using your `DIRECT_URL`.
-   - In **Authentication → URL Configuration**, set your **Site URL** to your production Vercel URL and add `https://<your-app>.vercel.app/reset-password` (and any preview URLs) to **Redirect URLs**.
+   - In **Authentication → URL Configuration**, set **Site URL** to your production Vercel URL and add `https://<your-app>.vercel.app/reset-password` to **Redirect URLs**.
 2. **Frontend & Server Actions (Vercel)**
    - Import the repository in Vercel (Next.js preset is auto-detected).
-   - Add the required environment variables (matching [`.env.example`](./.env.example)):
-     - `DATABASE_URL` (pooled Supabase connection string, port `6543`)
-     - `DIRECT_URL` (direct Supabase connection string, port `5432`)
-     - `NEXT_PUBLIC_SUPABASE_URL`
-     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `postinstall` automatically runs `prisma generate` during the Vercel build.
-   - Deploy.
+   - Add `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+   - `postinstall` automatically runs `prisma generate` during the build.
 
 ---
 
-## Troubleshooting
+## Security Notes
 
-### Database Connection Error
-
-- Confirm `DATABASE_URL` and `DIRECT_URL` are correctly set in `.env.local`
-- Ensure your Supabase project is active (free tier projects pause after inactivity)
-- Re-run `npx prisma db push` if the schema is out of sync
-
-### Authentication Issues
-
-- Verify `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are correct
-- Confirm the user has completed email verification before attempting login
-- Clear browser cookies and retry if the session appears stale
-
-### Build Errors
-
-- Run `npx prisma generate` after any changes to `schema.prisma`
-- Delete the `.next` cache and rebuild:
-  ```bash
-  rm -rf .next && npm run build
-  ```
+- **Secret Protection**: Never commit `.env` / `.env.local` files or Supabase credentials to Git.
+- **Session Validation**: Protected routes under `/dashboard/*` verify the user session server-side via Supabase SSR before rendering data.
+- **Ownership Enforcement**: All mutating Server Actions (`updateExpense`, `deleteExpense`, budget updates) validate the authenticated user and scope database queries strictly by `userId`.
 
 ---
 
 ## Contributing
-
-Contributions are welcome. To get started:
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/your-feature`
 3. Commit your changes: `git commit -m "feat: add your feature"`
 4. Push to your fork: `git push origin feature/your-feature`
 5. Open a Pull Request
-
-Please open an issue first for significant changes so the approach can be discussed before implementation.
-
----
-
-## License
-
-This project is licensed under the [MIT License](./LICENSE).
 
 ---
 
