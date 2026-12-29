@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase/browser";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Sparkles, Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import AnimatedPrimaryButton from "@/components/ui/animated-primary-button";
 import { toast } from "sonner";
 import {
@@ -12,12 +12,10 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -90,20 +88,20 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-12rem)] max-w-6xl items-center justify-center py-10">
-      <div className="grid w-full gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+    <div className="mx-auto flex min-h-[calc(100vh-12rem)] items-center justify-center py-10">
+      <div className="w-full max-w-md">
         <Card className="overflow-hidden border-border/70 bg-background/85 shadow-[0_28px_80px_-36px_rgba(15,23,42,0.42)] backdrop-blur-xl">
           <CardHeader className="space-y-4 pb-2 pt-6">
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               <Lock className="size-3.5 text-yellow-500" />
               Create new password
             </div>
-            <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Reset Password
-            </CardTitle>
+            </h1>
             <CardDescription className="max-w-md text-base leading-7">
-              Enter a new password for your account. Make sure it's something
-              secure.
+              Enter a new password for your account. Make sure it&apos;s
+              something secure.
             </CardDescription>
           </CardHeader>
 
@@ -120,15 +118,26 @@ export default function ResetPasswordPage() {
                 </div>
               </div>
             ) : (
-              <>
+              <form
+                className="space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleResetPassword();
+                }}
+              >
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
+                  <label
+                    htmlFor="reset-password"
+                    className="text-sm font-semibold text-foreground"
+                  >
                     New Password
                   </label>
                   <input
+                    id="reset-password"
                     className="h-12 w-full rounded-full border border-border/70 bg-background px-4 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
                     placeholder="••••••••"
                     type="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={loading}
@@ -139,13 +148,18 @@ export default function ResetPasswordPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
+                  <label
+                    htmlFor="reset-confirm-password"
+                    className="text-sm font-semibold text-foreground"
+                  >
                     Confirm Password
                   </label>
                   <input
+                    id="reset-confirm-password"
                     className="h-12 w-full rounded-full border border-border/70 bg-background px-4 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
                     placeholder="••••••••"
                     type="password"
+                    autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     disabled={loading}
@@ -153,8 +167,8 @@ export default function ResetPasswordPage() {
                 </div>
 
                 <AnimatedPrimaryButton
-                  className="w-full rounded-full"
-                  onClick={handleResetPassword}
+                  type="submit"
+                  className="w-full gap-2 rounded-full"
                   disabled={loading}
                 >
                   {loading ? "Updating..." : "Update Password"}
@@ -169,7 +183,7 @@ export default function ResetPasswordPage() {
                     Back to login
                   </Link>
                 </p>
-              </>
+              </form>
             )}
           </CardContent>
         </Card>

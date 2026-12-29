@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -64,6 +66,7 @@ export function DashboardClient({
   budgetAmount,
   budgetCurrency,
 }: DashboardClientProps) {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState<"all" | "income" | "expense">(
     "all",
@@ -462,7 +465,7 @@ export function DashboardClient({
                   </div>
 
                   <Button variant="outline" size="sm" asChild>
-                    <a href="/dashboard/budget">Set Budget</a>
+                    <Link href="/dashboard/budget">Set Budget</Link>
                   </Button>
                 </div>
 
@@ -585,7 +588,7 @@ export function DashboardClient({
                   Add transactions to see spending breakdown
                 </p>
                 <Button asChild size="sm" variant="outline" className="mt-4">
-                  <a href="/dashboard/add">Add Transaction</a>
+                  <Link href="/dashboard/add">Add Transaction</Link>
                 </Button>
               </div>
             ) : (
@@ -634,7 +637,7 @@ export function DashboardClient({
                   Add transactions to see spending trends
                 </p>
                 <Button asChild size="sm" variant="outline" className="mt-4">
-                  <a href="/dashboard/add">Add Transaction</a>
+                  <Link href="/dashboard/add">Add Transaction</Link>
                 </Button>
               </div>
             ) : (
@@ -952,8 +955,8 @@ export function DashboardClient({
                             Delete transaction?
                           </DialogTitle>
                           <DialogDescription>
-                            This action cannot be undone. "{e.title}" will be
-                            permanently removed.
+                            This action cannot be undone. &ldquo;{e.title}&rdquo;
+                            will be permanently removed.
                           </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
@@ -967,7 +970,9 @@ export function DashboardClient({
                               try {
                                 setDeletingExpenseId(e.id);
                                 await deleteExpense(e.id);
-                                window.location.reload();
+                                toast.success("Transaction deleted");
+                                setDeletingExpenseId(null);
+                                router.refresh();
                               } catch {
                                 toast.error("Delete failed", {
                                   description:

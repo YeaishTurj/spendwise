@@ -42,7 +42,8 @@ export default function Nav({
     <nav className="flex flex-wrap items-center gap-1 sm:gap-2">
       <AnimatedPrimaryButton
         href="/dashboard/add"
-        className="rounded-full px-2 text-xs sm:px-5 sm:text-sm shrink-0"
+        size="sm"
+        className="rounded-full shrink-0"
       >
         <span className="sm:hidden">Add</span>
         <span className="hidden sm:inline">Add Expense</span>
@@ -127,7 +128,7 @@ export default function Nav({
           size="sm"
           asChild
           variant="outline"
-          className="rounded-full px-2 text-xs sm:px-4 sm:text-sm shrink-0"
+          className="h-9 rounded-full px-3 text-xs sm:h-10 sm:px-4 sm:text-sm shrink-0"
         >
           <Link href="/login">Sign In</Link>
         </Button>

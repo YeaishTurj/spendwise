@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,6 +11,10 @@ export async function setBudget(amount: number, currency = "BDT") {
 
   if (!data.user) {
     throw new Error("Unauthorized");
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error("Budget amount must be a positive number");
   }
 
   const budgetDelegate = (
@@ -42,7 +47,7 @@ export async function setBudget(amount: number, currency = "BDT") {
   });
 
   if (existing) {
-    return await budgetDelegate.update({
+    const updated = await budgetDelegate.update({
       where: {
         id: existing.id,
       },
@@ -51,13 +56,17 @@ export async function setBudget(amount: number, currency = "BDT") {
         currency,
       },
     });
+    revalidatePath("/dashboard");
+    return updated;
   }
 
-  return await budgetDelegate.create({
+  const created = await budgetDelegate.create({
     data: {
       amount,
       currency,
       userId: data.user.id,
     },
   });
+  revalidatePath("/dashboard");
+  return created;
 }

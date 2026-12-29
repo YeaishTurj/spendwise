@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { supabase } from "@/lib/supabase/browser";
 import Link from "next/link";
-import { ArrowRight, Sparkles, Mail } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import AnimatedPrimaryButton from "@/components/ui/animated-primary-button";
 import { toast } from "sonner";
 import {
@@ -11,7 +11,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 
 export default function ForgotPasswordPage() {
@@ -41,20 +40,20 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-12rem)] max-w-6xl items-center justify-center py-10">
-      <div className="grid w-full gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+    <div className="mx-auto flex min-h-[calc(100vh-12rem)] items-center justify-center py-10">
+      <div className="w-full max-w-md">
         <Card className="overflow-hidden border-border/70 bg-background/85 shadow-[0_28px_80px_-36px_rgba(15,23,42,0.42)] backdrop-blur-xl">
           <CardHeader className="space-y-4 pb-2 pt-6">
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               <Mail className="size-3.5 text-blue-500" />
               Reset your password
             </div>
-            <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Forgot Password
-            </CardTitle>
+            </h1>
             <CardDescription className="max-w-md text-base leading-7">
-              Enter your email address and we'll send you a link to reset your
-              password.
+              Enter your email address and we&apos;ll send you a link to reset
+              your password.
             </CardDescription>
           </CardHeader>
 
@@ -79,15 +78,26 @@ export default function ForgotPasswordPage() {
                 </div>
               </div>
             ) : (
-              <>
+              <form
+                className="space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleForgotPassword();
+                }}
+              >
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
+                  <label
+                    htmlFor="forgot-email"
+                    className="text-sm font-semibold text-foreground"
+                  >
                     Email
                   </label>
                   <input
+                    id="forgot-email"
                     className="h-12 w-full rounded-full border border-border/70 bg-background px-4 text-sm shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-                    placeholder="your@email.com"
+                    placeholder="you@example.com"
                     type="email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={loading}
@@ -95,8 +105,8 @@ export default function ForgotPasswordPage() {
                 </div>
 
                 <AnimatedPrimaryButton
-                  className="w-full rounded-full"
-                  onClick={handleForgotPassword}
+                  type="submit"
+                  className="w-full gap-2 rounded-full"
                   disabled={loading}
                 >
                   {loading ? "Sending..." : "Send Reset Link"}
@@ -112,7 +122,7 @@ export default function ForgotPasswordPage() {
                     Go to login
                   </Link>
                 </p>
-              </>
+              </form>
             )}
           </CardContent>
         </Card>

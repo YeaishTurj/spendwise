@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,13 +18,32 @@ export async function addExpense(data: {
     throw new Error("Unauthorized");
   }
 
-  return await prisma.expense.create({
+  const title = data.title?.trim();
+  const category = data.category?.trim().toLowerCase();
+
+  if (!title) {
+    throw new Error("Title is required");
+  }
+
+  if (!category) {
+    throw new Error("Category is required");
+  }
+
+  if (!Number.isFinite(data.amount) || data.amount <= 0) {
+    throw new Error("Amount must be a positive number");
+  }
+
+  const created = await prisma.expense.create({
     data: {
       ...data,
-      category: data.category?.trim().toLowerCase(),
+      title,
+      category,
       userId: userData.user.id,
     },
   });
+
+  revalidatePath("/dashboard");
+  return created;
 }
 
 export async function deleteExpense(id: string) {
@@ -34,9 +54,16 @@ export async function deleteExpense(id: string) {
     throw new Error("Unauthorized");
   }
 
-  return await prisma.expense.delete({
-    where: { id },
+  const result = await prisma.expense.deleteMany({
+    where: { id, userId: data.user.id },
   });
+
+  if (result.count === 0) {
+    throw new Error("Expense not found");
+  }
+
+  revalidatePath("/dashboard");
+  return result;
 }
 
 export async function updateExpense(
@@ -56,11 +83,37 @@ export async function updateExpense(
     throw new Error("Unauthorized");
   }
 
-  return await prisma.expense.update({
-    where: { id },
+  if (
+    data.amount !== undefined &&
+    (!Number.isFinite(data.amount) || data.amount <= 0)
+  ) {
+    throw new Error("Amount must be a positive number");
+  }
+
+  const title = data.title !== undefined ? data.title.trim() : undefined;
+  if (title !== undefined && !title) {
+    throw new Error("Title is required");
+  }
+
+  const category =
+    data.category !== undefined ? data.category.trim().toLowerCase() : undefined;
+  if (category !== undefined && !category) {
+    throw new Error("Category is required");
+  }
+
+  const result = await prisma.expense.updateMany({
+    where: { id, userId: userData.user.id },
     data: {
       ...data,
-      ...(data.category ? { category: data.category.trim().toLowerCase() } : {}),
+      ...(title !== undefined ? { title } : {}),
+      ...(category !== undefined ? { category } : {}),
     },
   });
+
+  if (result.count === 0) {
+    throw new Error("Expense not found");
+  }
+
+  revalidatePath("/dashboard");
+  return result;
 }
